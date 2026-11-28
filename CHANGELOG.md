@@ -7,6 +7,8 @@ drawn from the commit history.
 
 ## Unreleased
 
+- **Changed:** the `tcsetup` time control option is accepted without a
+  warning. OpFor doesn't search its setup, so it ignores the value.
 - **Changed:** setup book 2. Book 1's setups were refit on about 37,000
   self-play games, and those with a horse, camel or elephant on the back
   row dropped, leaving 186 gold setups, equally likely, and 27 silver,

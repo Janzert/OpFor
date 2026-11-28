@@ -532,7 +532,7 @@ class ServerInterface : LogConsumer
     {
         static immutable string[] stdopts = ["tcmove", "tcreserve",
             "tcpercent", "tcmax", "tctotal", "tcturns", "tcturntime",
-            "greserve", "sreserve", "gused", "sused", "lastmoveused",
+            "tcsetup", "greserve", "sreserve", "gused", "sused", "lastmoveused",
             "moveused", "opponent", "opponent_rating", "rated", "event",
             "hash", "depth"];
         return stdopts.canFind(n);
