@@ -276,3 +276,72 @@ unittest
     assert(evaluator(board, 2, Side.BLACK).mobility()
             == evaluator(mirror, 2, Side.BLACK).mobility());
 }
+
+/// A population from gold's and silver's counts, rabbits to elephant.
+int pop_of(int[6] gold, int[6] silver)
+{
+    int pop = 0;
+    foreach (k; 0 .. 6)
+    {
+        pop = count2pop(pop, cast(Piece)(Piece.WRABBIT + k), gold[k]);
+        pop = count2pop(pop, cast(Piece)(Piece.BRABBIT + k), silver[k]);
+    }
+    return pop;
+}
+
+@("HarLog matches bot_Sharp's formula")
+unittest
+{
+    // At scale 100 the score is in centirabbits, as Sharp's
+    // computeHarLogScore (which truncates each side's score: within 1).
+    auto h = new HarLog(100);
+    int[6] full = [8, 2, 2, 2, 1, 1];
+    void check(int[6] g, int[6] s, int sharp)
+    {
+        int sc = h.score(pop_of(g, s));
+        assert(sc - sharp <= 1 && sharp - sc <= 1);
+        // and the same from silver's side
+        int flipped = h.score(pop_of(s, g));
+        assert(flipped + sc <= 1 && flipped + sc >= -1);
+    }
+    check(full, full, 0);
+    check([8, 2, 2, 2, 0, 1], full, -648);
+    check([5, 1, 2, 2, 1, 1], full, -490);
+    check(full, [8, 2, 2, 2, 0, 0], 2062);
+    check([1, 0, 0, 1, 0, 1], [2, 0, 1, 0, 1, 0], -175);
+    // the last rabbit is worth Sharp's cap, 7 rabbits, more than having
+    // one rabbit fewer would otherwise be
+    int one = h.score(pop_of([1, 2, 2, 2, 1, 1], full));
+    int none = h.score(pop_of([0, 2, 2, 2, 1, 1], full));
+    assert(one - none > 650);
+}
+
+@("eval_material harlog changes the eval and fame restores it")
+unittest
+{
+    StaticEval ev = goals_evaluator(RABBIT_A3);
+    Position pos = ev.pos;
+    int fame = ev.static_eval(pos);
+    assert(ev.set_option("eval_material", "harlog"));
+    assert(ev.static_eval(pos) != fame);
+    assert(ev.set_option("eval_material", "fame"));
+    assert(ev.static_eval(pos) == fame);
+}
+
+@("eval_harlog_q and eval_harlog_g change HarLog's constants")
+unittest
+{
+    int[6] full = [8, 2, 2, 2, 1, 1];
+    int pop = pop_of([8, 2, 2, 2, 0, 1], full);
+    assert(new HarLog(100, HarLog.Q, HarLog.G).score(pop) == new HarLog(100).score(pop));
+    assert(new HarLog(100, 4.85, 0.44).score(pop) != new HarLog(100).score(pop));
+
+    StaticEval ev = goals_evaluator(RABBIT_A3);
+    assert(ev.set_option("eval_harlog_q", "4.85"));
+    assert(ev.set_option("eval_harlog_g", "0.44"));
+    assert(ev.set_option("eval_material", "harlog"));
+    auto h = cast(HarLog) ev.fame;
+    assert(h !is null && h.q == 4.85 && h.g == 0.44);
+    assert(ev.set_option("eval_harlog_q", "5"));
+    assert((cast(HarLog) ev.fame).q == 5);
+}

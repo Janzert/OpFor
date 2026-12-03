@@ -56,7 +56,11 @@ class StaticEval
     Logger logger;
 
     Position pos;
-    FastFAME fame;
+    // FAME by default; HarLog with eval_material harlog
+    Material fame;
+    FastFAME fast_fame;
+    double harlog_scale = 203; // matches FAME best on unequal material
+    double harlog_q = HarLog.Q, harlog_g = HarLog.G;
     GoalSearchDT goals;
     TrapGenerator trap_search;
 
@@ -93,7 +97,8 @@ class StaticEval
         logger = l;
         goals = g;
         trap_search = t;
-        fame = new FastFAME(0.1716);
+        fast_fame = new FastFAME(0.1716);
+        fame = fast_fame;
         sc_cache= new ScoreCache(200000);
     }
 
@@ -152,6 +157,33 @@ class StaticEval
                 break;
             case "eval_goalest":
                 goalest_w = to!double(value);
+                break;
+            case "eval_material":
+                switch (value)
+                {
+                    case "fame":
+                        fame = fast_fame;
+                        break;
+                    case "harlog":
+                        fame = new HarLog(harlog_scale, harlog_q, harlog_g);
+                        break;
+                    default:
+                        throw new Exception("eval_material is fame or harlog");
+                }
+                sc_cache.clear();
+                break;
+            case "eval_harlog_scale":
+            case "eval_harlog_q":
+            case "eval_harlog_g":
+                if (option == "eval_harlog_scale")
+                    harlog_scale = to!double(value);
+                else if (option == "eval_harlog_q")
+                    harlog_q = to!double(value);
+                else
+                    harlog_g = to!double(value);
+                if (cast(HarLog) fame)
+                    fame = new HarLog(harlog_scale, harlog_q, harlog_g);
+                sc_cache.clear();
                 break;
             case "eval_cache_size":
                 sc_cache.set_size(to!(int)(value));

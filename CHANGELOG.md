@@ -7,6 +7,12 @@ drawn from the commit history.
 
 ## Unreleased
 
+- **Added:** `eval_material harlog` values material by HarLog (as
+  bot_Sharp does) instead of FAME, at `eval_harlog_scale` eval units a
+  rabbit (default 203, the scale where HarLog best matches FAME's
+  scores), with its constants settable by `eval_harlog_q` and
+  `eval_harlog_g`. FAME stays the default.
+
 - **Changed:** the `tcsetup` time control option is accepted without a
   warning. OpFor doesn't search its setup, so it ignores the value.
 - **Changed:** setup book 2. Book 1's setups were refit on about 37,000

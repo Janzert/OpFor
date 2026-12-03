@@ -5,6 +5,7 @@ import core.sync.mutex;
 import std.array : split;
 import std.ascii : isDigit;
 import std.conv : to;
+import std.math : log;
 import std.random : uniform;
 import std.stdio : writeln;
 import std.string : indexOf, splitLines, strip;
@@ -2175,7 +2176,14 @@ int pop2count(int population, Piece piece)
     return (population >> pop_offset[piece]) & pop_mask[piece];
 }
 
-class FastFAME
+/// A material evaluation: a score for a population (see `population`),
+/// from gold's side.
+interface Material
+{
+    int score(int population);
+}
+
+class FastFAME : Material
 {
     int[int] cache;
     double scale;
@@ -2301,6 +2309,64 @@ class FastFAME
         }
 
         return famescore / scale;
+    }
+}
+
+/// HarLog material (Janzert's formula as bot_Sharp uses it): each
+/// non-rabbit piece is worth 1/(q + the number of enemy pieces stronger
+/// than it), and a side's rabbits g * log(rabbits * all its pieces), with
+/// the published constants Q and G unless given others. The
+/// difference is in rabbits (normalized so a first rabbit is about 1) and
+/// times `scale` in eval units. A side with no rabbits (an end state,
+/// reached here only by valuing the last rabbit) scores its one-rabbit
+/// score minus `NORABBIT` rabbits, as Sharp caps a rabbit's value.
+class HarLog : Material
+{
+    int[int] cache;
+    double scale;
+    double q, g;
+
+    static immutable double Q = 1.447530126;
+    static immutable double G = 0.6314442034;
+    static immutable double NORMAL = 1.0 / 0.12507009891301202;
+    static immutable double NORABBIT = 7.0;
+
+    this(double s, double q = Q, double g = G)
+    {
+        scale = s;
+        this.q = q;
+        this.g = g;
+    }
+
+    int score(int population)
+    {
+        if (auto p = population in cache)
+            return *p;
+        int sc = cast(int)(scale * (side_score(population, Side.WHITE)
+                    - side_score(population, Side.BLACK)));
+        cache[population] = sc;
+        return sc;
+    }
+
+    double side_score(int population, Side side)
+    {
+        int own = side == Side.WHITE ? 0 : 6;
+        int opp = 6 - own;
+        double score = 0;
+        int stronger = 0; // enemy pieces stronger than the kind being valued
+        int total = 0;
+        for (int k = 6; k >= 1; k--)
+        {
+            int n = pop2count(population, cast(Piece)(k + own));
+            total += n;
+            if (k >= 2)
+                score += n / (q + stronger);
+            stronger += pop2count(population, cast(Piece)(k + opp));
+        }
+        int rabbits = pop2count(population, cast(Piece)(1 + own));
+        if (rabbits == 0)
+            return (score + g * log(1.0 * (total + 1))) * NORMAL - NORABBIT;
+        return (score + g * log(1.0 * rabbits * total)) * NORMAL;
     }
 }
 
