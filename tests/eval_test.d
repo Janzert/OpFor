@@ -316,16 +316,18 @@ unittest
     assert(one - none > 650);
 }
 
-@("eval_material harlog changes the eval and fame restores it")
+@("HarLog with the fitted constants is the default, and eval_material switches")
 unittest
 {
     StaticEval ev = goals_evaluator(RABBIT_A3);
+    auto h = cast(HarLog) ev.fame;
+    assert(h !is null && h.q == 4.85 && h.g == 0.44 && h.scale == 360);
     Position pos = ev.pos;
-    int fame = ev.static_eval(pos);
-    assert(ev.set_option("eval_material", "harlog"));
-    assert(ev.static_eval(pos) != fame);
+    int harlog = ev.static_eval(pos);
     assert(ev.set_option("eval_material", "fame"));
-    assert(ev.static_eval(pos) == fame);
+    assert(cast(FastFAME) ev.fame !is null);
+    assert(ev.set_option("eval_material", "harlog"));
+    assert(ev.static_eval(pos) == harlog);
 }
 
 @("eval_harlog_q and eval_harlog_g change HarLog's constants")

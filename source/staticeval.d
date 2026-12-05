@@ -56,11 +56,14 @@ class StaticEval
     Logger logger;
 
     Position pos;
-    // FAME by default; HarLog with eval_material harlog
+    // HarLog by default, with constants fitted to a Clew net's value
+    // (Q 4.85, G 0.44 instead of the published 1.4475 and 0.6314) and
+    // the scale where it best matches FAME's scores; FAME with
+    // eval_material fame
     Material fame;
     FastFAME fast_fame;
-    double harlog_scale = 203; // matches FAME best on unequal material
-    double harlog_q = HarLog.Q, harlog_g = HarLog.G;
+    double harlog_scale = 360;
+    double harlog_q = 4.85, harlog_g = 0.44;
     GoalSearchDT goals;
     TrapGenerator trap_search;
 
@@ -98,7 +101,7 @@ class StaticEval
         goals = g;
         trap_search = t;
         fast_fame = new FastFAME(0.1716);
-        fame = fast_fame;
+        fame = new HarLog(harlog_scale, harlog_q, harlog_g);
         sc_cache= new ScoreCache(200000);
     }
 

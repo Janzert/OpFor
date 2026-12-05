@@ -7,11 +7,17 @@ drawn from the commit history.
 
 ## Unreleased
 
-- **Added:** `eval_material harlog` values material by HarLog (as
-  bot_Sharp does) instead of FAME, at `eval_harlog_scale` eval units a
-  rabbit (default 203, the scale where HarLog best matches FAME's
-  scores), with its constants settable by `eval_harlog_q` and
-  `eval_harlog_g`. FAME stays the default.
+- **Changed:** material is valued by HarLog (bot_Sharp's formula)
+  instead of FAME, with its constants fitted to how a Clew net values
+  material (Q 4.85 and G 0.44 instead of the published 1.4475 and
+  0.6314), at 360 eval units a rabbit, the scale where it best matches
+  FAME's scores. +101 Elo [+50, +157] over 198 games against FAME
+  (passed SPRT [0, 20]), and against Sharp capped at depth 4 -99
+  [-128, -71] where FAME scored -171 [-205, -141] (600 games each).
+  HarLog with the published constants was no better than FAME (-7 Elo
+  [-28, +14] over 1051 games, failed SPRT [0, 20]). `eval_material
+  fame` restores FAME; `eval_harlog_scale`, `eval_harlog_q` and
+  `eval_harlog_g` set HarLog's scale and constants.
 
 - **Changed:** the `tcsetup` time control option is accepted without a
   warning. OpFor doesn't search its setup, so it ignores the value.
