@@ -5,6 +5,7 @@ import goalsearch;
 import logging;
 import position;
 import staticeval;
+import std.math : isClose;
 import trapmoves;
 import unit_threaded.runner.attrs : Tags;
 
@@ -342,8 +343,10 @@ unittest
     assert(ev.set_option("eval_harlog_q", "4.85"));
     assert(ev.set_option("eval_harlog_g", "0.44"));
     assert(ev.set_option("eval_material", "harlog"));
+    // Where real is double (Windows, macOS on ARM), parsing "4.85" can
+    // land an ulp away from the literal.
     auto h = cast(HarLog) ev.fame;
-    assert(h !is null && h.q == 4.85 && h.g == 0.44);
+    assert(h !is null && isClose(h.q, 4.85) && isClose(h.g, 0.44));
     assert(ev.set_option("eval_harlog_q", "5"));
     assert((cast(HarLog) ev.fame).q == 5);
 }
