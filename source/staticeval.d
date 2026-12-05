@@ -1,5 +1,6 @@
 
 import std.conv : to;
+import std.math : abs, tanh;
 
 import alphabeta;
 import goalsearch;
@@ -94,6 +95,73 @@ class StaticEval
     double mobility_w = 0.67351;
     double threat_w = 0.53684;
     double goalest_w = 1; // see goal_estimate
+
+    // Lead and phase factors: each group of terms static_eval adds is
+    // multiplied by 1 + lead_mul[g] * lead + phase_mul[g] * phase, where
+    // lead = tanh(|material| / lead_scale) and phase = 1 - pieces / 32,
+    // both 0 at the start of a game. Options eval_lead_scale,
+    // eval_<group>_lead and eval_<group>_phase; all 0 (no change) by
+    // default.
+    enum Taper
+    {
+        MATERIAL, STATIC_OTRAP, STATIC_STRAP, TSAFETY, PSTRENGTH, ONTRAP,
+        MOBILITY, RABBIT, RWALL, ROPEN, RHOME, MAP_E, GOAL, GOALEST
+    }
+    static immutable string[Taper.max + 1] TAPER_NAMES = ["material",
+        "static_otrap", "static_strap", "tsafety", "pstrength", "ontrap",
+        "mobility", "rabbit", "rwall", "ropen", "rhome", "map_e", "goal",
+        "goalest"];
+    double lead_scale = 5000;
+    double[Taper.max + 1] lead_mul = 0;
+    double[Taper.max + 1] phase_mul = 0;
+    bool tapered = false;
+    double[Taper.max + 1] taper = 1; // the factors for this.pos
+
+    /// Sets taper for this.pos, whose material score is fscore.
+    void set_taper(int fscore)
+    {
+        if (!tapered)
+            return;
+        int pieces = popcount(pos.placement[Side.WHITE] | pos.placement[Side.BLACK]);
+        double phase = 1 - pieces / 32.0;
+        double lead = tanh(abs(fscore) / lead_scale);
+        foreach (g; 0 .. taper.length)
+            taper[g] = 1 + lead_mul[g] * lead + phase_mul[g] * phase;
+    }
+
+    private bool set_taper_option(string option, string value)
+    {
+        if (option == "eval_lead_scale")
+        {
+            double v = to!double(value);
+            if (!(v > 0))
+                throw new Exception("eval_lead_scale must be above 0");
+            lead_scale = v;
+        }
+        else
+        {
+            bool found = false;
+            foreach (g, name; TAPER_NAMES)
+            {
+                if (option == "eval_" ~ name ~ "_lead")
+                    lead_mul[g] = to!double(value);
+                else if (option == "eval_" ~ name ~ "_phase")
+                    phase_mul[g] = to!double(value);
+                else
+                    continue;
+                found = true;
+                break;
+            }
+            if (!found)
+                return false;
+        }
+        tapered = false;
+        foreach (g; 0 .. taper.length)
+            tapered = tapered || lead_mul[g] != 0 || phase_mul[g] != 0;
+        taper[] = 1;
+        sc_cache.clear();
+        return true;
+    }
 
     this(Logger l, GoalSearchDT g, TrapGenerator t)
     {
@@ -192,7 +260,8 @@ class StaticEval
                 sc_cache.set_size(to!(int)(value));
                 break;
             default:
-                handled = tunables.set_option(option, value);
+                handled = set_taper_option(option, value)
+                    || tunables.set_option(option, value);
         }
         return handled;
     }
@@ -1725,22 +1794,23 @@ class StaticEval
         int pop = population(pos);
         int fscore = material_values(pop); // first pawn worth ~196
                                      // only a pawn left ~31883
-        score = fscore;
-        score = cast(int)(score + (static_trap_eval(cast(Side)(pos.side^1), pop, fscore) * static_otrap_w));
-        score = cast(int)(score + (static_trap_eval(pos.side, pop, fscore) * static_strap_w));
+        set_taper(fscore);
+        score = tapered ? cast(int)(fscore * taper[Taper.MATERIAL]) : fscore;
+        score = cast(int)(score + (static_trap_eval(cast(Side)(pos.side^1), pop, fscore) * static_otrap_w * taper[Taper.STATIC_OTRAP]));
+        score = cast(int)(score + (static_trap_eval(pos.side, pop, fscore) * static_strap_w * taper[Taper.STATIC_STRAP]));
 
-        score = cast(int)(score + (trap_safety() * tsafety_w));
-        score = cast(int)(score + (piece_strength() * pstrength_w));
-        score = cast(int)(score + (on_trap() * ontrap_w));
-        score += mobility();
-        score = cast(int)(score + (rabbit_strength()));
-        score = cast(int)(score + (rabbit_wall() * rwall_w));
-        score = cast(int)(score + (rabbit_open() * ropen_w));
-        score = cast(int)(score + (rabbit_home() * rhome_w));
-        score = cast(int)(score + (map_elephant() * map_e_w));
-        score = cast(int)(score + (goal_threat() * goal_w));
+        score = cast(int)(score + (trap_safety() * tsafety_w * taper[Taper.TSAFETY]));
+        score = cast(int)(score + (piece_strength() * pstrength_w * taper[Taper.PSTRENGTH]));
+        score = cast(int)(score + (on_trap() * ontrap_w * taper[Taper.ONTRAP]));
+        score = cast(int)(score + (mobility() * taper[Taper.MOBILITY]));
+        score = cast(int)(score + (rabbit_strength() * taper[Taper.RABBIT]));
+        score = cast(int)(score + (rabbit_wall() * rwall_w * taper[Taper.RWALL]));
+        score = cast(int)(score + (rabbit_open() * ropen_w * taper[Taper.ROPEN]));
+        score = cast(int)(score + (rabbit_home() * rhome_w * taper[Taper.RHOME]));
+        score = cast(int)(score + (map_elephant() * map_e_w * taper[Taper.MAP_E]));
+        score = cast(int)(score + (goal_threat() * goal_w * taper[Taper.GOAL]));
         if (goalest_w != 0)
-            score = cast(int)(score + (goal_estimate() * goalest_w));
+            score = cast(int)(score + (goal_estimate() * goalest_w * taper[Taper.GOALEST]));
 
         if (pos.side == Side.BLACK)
             score = -score;
@@ -1774,48 +1844,49 @@ class StaticEval
         int fscore = material_values(pop); // first pawn worth ~196
                                      // only a pawn left ~31883
         logger.log("Fame {}", fscore);
-        int score = fscore;
-        int pscore = fscore;
-        score = cast(int)(score + (static_trap_eval(cast(Side)(pos.side^1), pop, fscore) * static_otrap_w));
+        set_taper(fscore);
+        int score = tapered ? cast(int)(fscore * taper[Taper.MATERIAL]) : fscore;
+        int pscore = score;
+        score = cast(int)(score + (static_trap_eval(cast(Side)(pos.side^1), pop, fscore) * static_otrap_w * taper[Taper.STATIC_OTRAP]));
         logger.log("static otrap {}", score-pscore);
         pscore = score;
-        score = cast(int)(score + (static_trap_eval(pos.side, pop, fscore) * static_strap_w));
+        score = cast(int)(score + (static_trap_eval(pos.side, pop, fscore) * static_strap_w * taper[Taper.STATIC_STRAP]));
         logger.log("static strap {}", score-pscore);
         pscore = score;
 
-        score = cast(int)(score + (trap_safety() * tsafety_w));
+        score = cast(int)(score + (trap_safety() * tsafety_w * taper[Taper.TSAFETY]));
         logger.log("trap safety {}", score-pscore);
         pscore = score;
-        score = cast(int)(score + (piece_strength() * pstrength_w));
+        score = cast(int)(score + (piece_strength() * pstrength_w * taper[Taper.PSTRENGTH]));
         logger.log("piece strength {}", score-pscore);
         pscore = score;
-        score = cast(int)(score + (on_trap() * ontrap_w));
+        score = cast(int)(score + (on_trap() * ontrap_w * taper[Taper.ONTRAP]));
         logger.log("on trap {}", score-pscore);
         pscore = score;
-        score += mobility();
+        score = cast(int)(score + (mobility() * taper[Taper.MOBILITY]));
         logger.log("mobility {}", score-pscore);
         pscore = score;
-        score = cast(int)(score + (rabbit_strength()));
+        score = cast(int)(score + (rabbit_strength() * taper[Taper.RABBIT]));
         logger.log("rabbit strength {}", score-pscore);
         pscore = score;
-        score = cast(int)(score + (rabbit_wall() * rwall_w));
+        score = cast(int)(score + (rabbit_wall() * rwall_w * taper[Taper.RWALL]));
         logger.log("rabbit wall {}", score-pscore);
         pscore = score;
-        score = cast(int)(score + (rabbit_open() * ropen_w));
+        score = cast(int)(score + (rabbit_open() * ropen_w * taper[Taper.ROPEN]));
         logger.log("rabbit open {}", score-pscore);
         pscore = score;
-        score = cast(int)(score + (rabbit_home() * rhome_w));
+        score = cast(int)(score + (rabbit_home() * rhome_w * taper[Taper.RHOME]));
         logger.log("rabbit home {}", score-pscore);
         pscore = score;
-        score = cast(int)(score + (map_elephant() * map_e_w));
+        score = cast(int)(score + (map_elephant() * map_e_w * taper[Taper.MAP_E]));
         logger.log("map elephant {}", score-pscore);
         pscore = score;
-        score = cast(int)(score + (goal_threat() * goal_w));
+        score = cast(int)(score + (goal_threat() * goal_w * taper[Taper.GOAL]));
         logger.log("goal threat {}", score-pscore);
         if (goalest_w != 0)
         {
             pscore = score;
-            score = cast(int)(score + (goal_estimate() * goalest_w));
+            score = cast(int)(score + (goal_estimate() * goalest_w * taper[Taper.GOALEST]));
             logger.log("goal estimate {}", score-pscore);
         }
 

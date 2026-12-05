@@ -5,7 +5,7 @@ import goalsearch;
 import logging;
 import position;
 import staticeval;
-import std.math : isClose;
+import std.math : abs, isClose;
 import trapmoves;
 import unit_threaded.runner.attrs : Tags;
 
@@ -349,4 +349,48 @@ unittest
     assert(h !is null && isClose(h.q, 4.85) && isClose(h.g, 0.44));
     assert(ev.set_option("eval_harlog_q", "5"));
     assert((cast(HarLog) ev.fame).q == 5);
+}
+
+@("lead and phase factors are off by default and scale each group")
+unittest
+{
+    StaticEval ev = goals_evaluator(RABBIT_A3);
+    Position pos = ev.pos;
+    int plain = ev.static_eval(pos);
+    assert(!ev.tapered);
+    assert(ev.set_option("eval_material_phase", "0"));
+    assert(!ev.tapered && ev.static_eval(pos) == plain);
+
+    // phase only: every group times 1 + b * phase, so b = -1 everywhere
+    // leaves pieces / 32 of the eval (up to each term's rounding)
+    foreach (name; StaticEval.TAPER_NAMES)
+        assert(ev.set_option("eval_" ~ name ~ "_phase", "-1"));
+    assert(ev.tapered);
+    int pieces = popcount(pos.placement[Side.WHITE] | pos.placement[Side.BLACK]);
+    int scaled = ev.static_eval(pos);
+    assert(abs(scaled - plain * pieces / 32.0) <= 16);
+    foreach (name; StaticEval.TAPER_NAMES)
+        assert(ev.set_option("eval_" ~ name ~ "_phase", "0"));
+    assert(!ev.tapered && ev.static_eval(pos) == plain);
+
+    // lead: material times 1 + a tanh(|material| / scale), so it moves
+    // only where one side is ahead (gold by a cat here)
+    enum CAT_UP = "[       r" ~ "        " ~ "        " ~ "        "
+        ~ "        " ~ "R       " ~ "        " ~ " C   e E]";
+    StaticEval up = goals_evaluator(CAT_UP);
+    Position up_pos = up.pos;
+    int up_plain = up.static_eval(up_pos);
+    assert(up.set_option("eval_lead_scale", "1000"));
+    assert(up.set_option("eval_material_lead", "-0.5"));
+    assert(up.tapered);
+    assert(up.static_eval(up_pos) < up_plain);
+    assert(ev.set_option("eval_material_lead", "-0.5"));
+    assert(ev.static_eval(pos) == plain); // equal material: no lead
+    assert(!ev.set_option("eval_nosuch_lead", "1"));
+    bool threw = false;
+    try
+        ev.set_option("eval_lead_scale", "0");
+    catch (Exception)
+        threw = true;
+    assert(threw);
 }

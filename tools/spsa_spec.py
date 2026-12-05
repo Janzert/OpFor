@@ -3,7 +3,7 @@
 (https://github.com/Janzert/howdah).
 
   spsa_spec.py --program PATH [--rev REV] [--iterations N] [--pairs P]
-               [--time-control TC] [--name NAME] > spec.toml
+               [--time-control TC] [--name NAME] [--taper] > spec.toml
 
 The 129 parameters: the 54 shape values of OpFor's tables, 59 raw
 scalars and small tables, and the 16 eval_* weights. Every start is
@@ -19,6 +19,13 @@ range. Terms tuned before get c_end = range / 40, half its size then,
 since they start near their optimum; NEW ones, never tuned, get
 range / 20 (OpenBench's rule of thumb). Add a new tunable here when it
 goes into tunables.d or staticeval.d.
+
+With --taper, the eval's lead and phase factors are tuned too:
+eval_<group>_lead and eval_<group>_phase for its 14 groups, from 0 (off)
+unless REV's defaults say otherwise. Lead factors stay in [-1, 1] and
+phase factors in [-1.2, 1.2], so no group changes sign before 8 pieces
+are left. eval_lead_scale stays at its default: while the lead factors
+are 0 it has no effect for SPSA to measure.
 """
 import argparse
 import math
@@ -37,6 +44,7 @@ NEW = {"tune_hostage_power_slope", "tune_blockader_trap_own_mul",
 # (name, start, min, max, int?, c_end)
 P = []
 DEFAULTS = {}
+TAPER = []  # the lead/phase groups at REV
 
 
 def read_defaults(rev):
@@ -50,8 +58,14 @@ def read_defaults(rev):
     for m in re.finditer(r"__gshared (?:int|double)\[\d+\] (\w+) = \[([^\]]*)\];", src):
         for i, v in enumerate(re.findall(r"-?[\d.]+", m[2])):
             DEFAULTS[f"tune_{m[1].lower()}_{i}"] = float(v)
-    for m in re.finditer(r"double (\w+)_w = (-?[\d.]+)", show("staticeval.d")):
+    ev = show("staticeval.d")
+    for m in re.finditer(r"double (\w+)_w = (-?[\d.]+)", ev):
         DEFAULTS["eval_" + m[1]] = float(m[2])
+    m = re.search(r"TAPER_NAMES = \[([^\]]*)\]", ev)
+    if m:
+        for g in re.findall(r'"(\w+)"', m[1]):
+            TAPER.append(g)
+            DEFAULTS[f"eval_{g}_lead"] = DEFAULTS[f"eval_{g}_phase"] = 0.0
 
 
 def add(name, lo, hi, is_int=False, c_end=None):
@@ -145,6 +159,15 @@ def weights():
     add("eval_ontrap", -2.0, 3.0)
 
 
+def taper():
+    if not TAPER:
+        sys.exit("--taper: this revision has no lead/phase factors")
+    for g in TAPER:
+        NEW.update({f"eval_{g}_lead", f"eval_{g}_phase"})
+        add(f"eval_{g}_lead", -1.0, 1.0)
+        add(f"eval_{g}_phase", -1.2, 1.2)
+
+
 def fmt(x, is_int):
     return str(int(x)) if is_int else repr(float(x))
 
@@ -158,6 +181,8 @@ def main():
     ap.add_argument("--program", required=True,
                     help="the engine, relative to the spec file")
     ap.add_argument("--name", default=None)
+    ap.add_argument("--taper", action="store_true",
+                    help="also tune the eval's lead and phase factors")
     a = ap.parse_args()
     sys.stdout.reconfigure(newline="\n")
     rev = subprocess.check_output(
@@ -166,6 +191,8 @@ def main():
     shapes()
     scalars()
     weights()
+    if a.taper:
+        taper()
     for name, start, lo, hi, is_int, c in P:
         first = max(c * a.iterations ** 0.101, 0.5 if is_int else 0)
         assert lo <= start - first and start + first <= hi or is_int and lo <= start <= hi, name

@@ -7,6 +7,18 @@ drawn from the commit history.
 
 ## Unreleased
 
+- **Added:** lead and phase factors for the eval, off by default (play
+  unchanged). Each group of terms the eval adds (material, the capture
+  threats, trap safety, piece strength, pieces on traps, mobility,
+  rabbit strength, rabbit wall, open files, home rabbits, elephant
+  centrality, goal threats, goal estimate) can be multiplied by
+  `1 + a·lead + b·phase`, with `lead = tanh(|material| / eval_lead_scale)`
+  and `phase = 1 - pieces / 32`: options `eval_<group>_lead` and
+  `eval_<group>_phase` (groups `material`, `static_otrap`,
+  `static_strap`, `tsafety`, `pstrength`, `ontrap`, `mobility`,
+  `rabbit`, `rwall`, `ropen`, `rhome`, `map_e`, `goal`, `goalest`) and
+  `eval_lead_scale` (default 5000). `tools/spsa_spec.py --taper` adds
+  them to an SPSA spec.
 - **Changed:** material is valued by HarLog (bot_Sharp's formula)
   instead of FAME, with its constants fitted to how a Clew net values
   material (Q 4.85 and G 0.44 instead of the published 1.4475 and
