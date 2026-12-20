@@ -77,22 +77,22 @@ class StaticEval
 
     ScoreCache sc_cache;
 
-    double map_e_w = 5.605207;
-    double tsafety_w = 0.41912;
-    double ontrap_w = 0.289354;
-    double rwall_w = 3.820616;
-    double ropen_w = 2.231441;
-    double rhome_w = 7.169332;
-    double rweak_w = -0.528987;
-    double rstrong_w = 0.34061;
-    double pstrength_w = 216.501671 * 0.00001;  // eval_pstrength 216.501671
-    double goal_w = 3.236755;
-    double static_otrap_w = 0.667915;
-    double static_strap_w = 0.448974;
-    double hostage_w = 0.937959;
-    double frame_w = 1.121228;
-    double mobility_w = 0.67351;
-    double threat_w = 0.53684;
+    double map_e_w = 5.938816;
+    double tsafety_w = 0.388231;
+    double ontrap_w = 0.334184;
+    double rwall_w = 3.701598;
+    double ropen_w = 2.204232;
+    double rhome_w = 7.673246;
+    double rweak_w = -0.396886;
+    double rstrong_w = 0.33275;
+    double pstrength_w = 203.462864 * 0.00001;  // eval_pstrength 203.462864
+    double goal_w = 3.25184;
+    double static_otrap_w = 0.716948;
+    double static_strap_w = 0.46533;
+    double hostage_w = 0.893844;
+    double frame_w = 1.201682;
+    double mobility_w = 0.688659;
+    double threat_w = 0.580778;
     double goalest_w = 1; // see goal_estimate
 
     this(Logger l, GoalSearchDT g, TrapGenerator t)

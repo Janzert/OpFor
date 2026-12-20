@@ -31,8 +31,8 @@ import std.math : lround;
 
 // ---- trap safety (StaticEval.trap_safety) ----
 __gshared int TSAFE_HOME = 17;  // one side holds its own home trap
-__gshared int TSAFE_AWAY = 81;  // one side holds a trap in the other's half
-__gshared int TSAFE_BOTH = 6;   // both hold it: a small edge to the away side
+__gshared int TSAFE_AWAY = 78;  // one side holds a trap in the other's half
+__gshared int TSAFE_BOTH = 5;   // both hold it: a small edge to the away side
 __gshared int[2] BOTH_SAFE;
 __gshared int[2] WHITE_SAFE;
 __gshared int[2] BLACK_SAFE;
@@ -42,10 +42,10 @@ __gshared int[8] NORABBIT_FILE_BASE = [1, 1, 1, 2, 3, 5, 7, 0];
 __gshared int[8] NORABBIT_ADJ_BASE = [1, 1, 1, 2, 2, 4, 4, 0];
 __gshared int[8] OPEN_FILE_BASE = [2, 2, 2, 3, 10, 20, 40, 0];
 __gshared int[8] OPEN_ADJ_BASE = [2, 2, 3, 20, 40, 80, 120, 0];
-__gshared double[3] NORABBIT_FILE_SHAPE = [0.204747, -0.004259, -0.024262];
-__gshared double[3] NORABBIT_ADJ_SHAPE = [-0.031269, 0.09214, 0.108683];
-__gshared double[3] OPEN_FILE_SHAPE = [0.418346, 0.057581, -0.08029];
-__gshared double[3] OPEN_ADJ_SHAPE = [0.206241, 0.017915, 0.128856];
+__gshared double[3] NORABBIT_FILE_SHAPE = [0.243993, 0.0678, 0.021488];
+__gshared double[3] NORABBIT_ADJ_SHAPE = [-0.041675, 0.122762, 0.189087];
+__gshared double[3] OPEN_FILE_SHAPE = [0.329285, -0.004421, -0.118818];
+__gshared double[3] OPEN_ADJ_SHAPE = [0.190625, -0.017768, 0.145183];
 // [side][rank], read by the eval
 __gshared int[8][2] NORABBIT_FILE;
 __gshared int[8][2] NORABBIT_ADJ;
@@ -56,15 +56,15 @@ __gshared int[8][2] OPEN_ADJ;
 __gshared int RHOME_FIRST_ROW = 3;
 
 // ---- rabbit strength (StaticEval.rabbit_strength) ----
-__gshared int[13] RS_PIECEVAL = [0, 0, 46, 94, 139, 181, 245, 0, 0, 0, 0, 0, 0];
+__gshared int[13] RS_PIECEVAL = [0, 0, 49, 89, 136, 193, 236, 0, 0, 0, 0, 0, 0];
 __gshared int[16] RS_DISTVAL_BASE = [100, 100, 90, 75, 50, 10, 6, 3, 2, 1, 0, 0, 0, 0, 0, 0];
-__gshared double[2] RS_DISTVAL_SHAPE = [-0.199141, -0.1158];
+__gshared double[2] RS_DISTVAL_SHAPE = [-0.146421, -0.11513];
 __gshared int[16] RS_DISTVAL;
 __gshared double[8] RS_RANKVAL_BASE = [0, 0, 0.1, 0.2, 0.4, 1.0, 1.2, 0];
-__gshared double[3] RS_RANKVAL_SHAPE = [0.216937, 0.374189, 0.341413];
+__gshared double[3] RS_RANKVAL_SHAPE = [0.261338, 0.275348, 0.434821];
 __gshared double[8][2] RS_RANKVAL;
 __gshared double[8] RS_WEAK_MUL_BASE = [0.0, 0.00, 0.02, 0.05, 0.10, 0.20, 0.08, 0];
-__gshared double[3] RS_WEAK_MUL_SHAPE = [-0.42764, -0.132835, -0.048465];
+__gshared double[3] RS_WEAK_MUL_SHAPE = [-0.429834, -0.111577, -0.0665];
 __gshared double[8][2] RS_WEAK_MUL;
 /// Rabbit square table, files a to d (e to h mirror them).
 __gshared double[64] RS_SQ_BASE = [0.0, 0, 0, 0, 0, 0, 0, 0,
@@ -75,115 +75,115 @@ __gshared double[64] RS_SQ_BASE = [0.0, 0, 0, 0, 0, 0, 0, 0,
       0.09, 0.10, 0.10, 0.11, 0, 0, 0, 0,
       0.07, 0.08, 0.08, 0.09, 0, 0, 0, 0,
       0   , 0   , 0   , 0   , 0, 0, 0, 0];
-__gshared double[4] RS_SQ_SHAPE = [0.658498, 0.164343, -0.160352, 0.91973];
+__gshared double[4] RS_SQ_SHAPE = [0.656233, 0.224155, -0.253174, 0.91808];
 __gshared double[64] RS_SQ;
-__gshared int RS_INIT_BALANCE = -1830;
-__gshared int RS_DEFENDER_BALANCE = 396;
-__gshared int RS_WEAK_SPAN = 9982;
-__gshared int RS_STRONG_SPAN = 8622;
-__gshared double RS_STRONG_VAL = 151.540607;
-__gshared double RS_STRONG_TRAP_MUL = 0.537686;
-__gshared double RS_STRONG_UNSAFE_MUL = 0.526482;
+__gshared int RS_INIT_BALANCE = -1880;
+__gshared int RS_DEFENDER_BALANCE = 385;
+__gshared int RS_WEAK_SPAN = 10302;
+__gshared int RS_STRONG_SPAN = 8830;
+__gshared double RS_STRONG_VAL = 150.494433;
+__gshared double RS_STRONG_TRAP_MUL = 0.559059;
+__gshared double RS_STRONG_UNSAFE_MUL = 0.507754;
 
 // ---- piece strength (StaticEval.piece_strength) ----
-__gshared int[13] PS_PIECEVAL = [0, 0, 8, 13, 20, 27, 45, 0, 0, 0, 0, 0, 0];
+__gshared int[13] PS_PIECEVAL = [0, 0, 8, 13, 19, 26, 44, 0, 0, 0, 0, 0, 0];
 __gshared int[16] PS_DISTVAL_BASE = [100, 100, 95, 90, 85, 80, 40, 35, 30, 20, 1, 1, 1, 1, 0, 0];
-__gshared double[2] PS_DISTVAL_SHAPE = [0.028686, -0.025172];
+__gshared double[2] PS_DISTVAL_SHAPE = [0.018476, 0.001076];
 __gshared int[16] PS_DISTVAL;
 __gshared int PS_MAX_POWER;  // the elephant's value at distance 0
 __gshared int PS_MIN_POWER;
 
 // ---- hostages, frames and blockades (StaticEval.mobility) ----
-__gshared double HOSTAGE_DIV = 2.119899;
-__gshared double HOLDER_DIV = 13.020423;
-__gshared double FROZEN_HOLDER_DIV = 4.025191;
-__gshared double HOSTAGE_POWER_MUL = 0.807531;  // with the other side's power at the clamp
-__gshared double HOSTAGE_POWER_SLOPE = 0.101624;  // fraction off it with the hostage's own power at the clamp
+__gshared double HOSTAGE_DIV = 2.356573;
+__gshared double HOLDER_DIV = 11.711048;
+__gshared double FROZEN_HOLDER_DIV = 3.948514;
+__gshared double HOSTAGE_POWER_MUL = 0.792199;  // with the other side's power at the clamp
+__gshared double HOSTAGE_POWER_SLOPE = 0.106344;  // fraction off it with the hostage's own power at the clamp
 __gshared double[4] MOBILE_MUL_BASE = [1.0, 0.3, 0.1, 0.05];
-__gshared double[2] MOBILE_MUL_SHAPE = [-0.067432, 0.055928];
+__gshared double[2] MOBILE_MUL_SHAPE = [-0.053525, 0.069344];
 __gshared double[4] MOBILE_MUL;
-__gshared double EON_TRAP = 0.902534;
-__gshared double EN_OF_TRAP = 0.941303;
-__gshared double ENN_OF_TRAP = 0.97798;
-__gshared double FRAMED_DIV = 3.321189;
-__gshared double PINNED_DIV = 34.486464;
-__gshared double FRAMER_DIV = 126.174232;
-__gshared double BLOCKADE_DIV = 4.330791;
+__gshared double EON_TRAP = 0.904835;
+__gshared double EN_OF_TRAP = 0.943668;
+__gshared double ENN_OF_TRAP = 0.980815;
+__gshared double FRAMED_DIV = 3.30067;
+__gshared double PINNED_DIV = 33.063457;
+__gshared double FRAMER_DIV = 126.112257;
+__gshared double BLOCKADE_DIV = 4.412651;
 __gshared double[4] MOBILITY_MUL_BASE = [1.0, 0.75, 0.5, 0.25];
-__gshared double[2] MOBILITY_MUL_SHAPE = [-0.046179, -0.085382];
+__gshared double[2] MOBILITY_MUL_SHAPE = [-0.065794, -0.127094];
 __gshared double[4] MOBILITY_MUL;
-__gshared double CLOSE_BLOCKADER_DIV = 78.354392;
-__gshared double FAR_BLOCKADER_DIV = 76.488;
+__gshared double CLOSE_BLOCKADER_DIV = 79.018343;
+__gshared double FAR_BLOCKADER_DIV = 72.131999;
 // A blockader on a trap with no piece of the blockaded side beside it:
 // its own share of the blockader penalty is multiplied by
 // BLOCKADER_TRAP_OWN_MUL, and the blockade's whole blockader penalty by
 // BLOCKADER_TRAP_TOTAL_MUL (once for each such blockader). The total
 // default is 1 / 7.166542, the old divisor of the running total.
-__gshared double BLOCKADER_TRAP_OWN_MUL = 1.037782;
-__gshared double BLOCKADER_TRAP_TOTAL_MUL = 0.165611;
+__gshared double BLOCKADER_TRAP_OWN_MUL = 0.902917;
+__gshared double BLOCKADER_TRAP_TOTAL_MUL = 0.159725;
 __gshared double[5] BLOCK_STRONGER_CL_BASE = [1.0, 0.6, 0.4, 0.2, 0.1];
 __gshared double[5] BLOCK_STRONGER_FAR_BASE = [1.0, 0.7, 0.5, 0.3, 0.2];
 __gshared double[3] BLOCK_EVEN_CL_BASE = [1.0, 0.75, 0.55];
 __gshared double[3] BLOCK_EVEN_FAR_BASE = [1.0, 0.9, 0.8];
 __gshared double[7] BLOCK_WEAK_CL_BASE = [1.0, 1.0, 1.0, 0.95, 0.9, 0.85, 0.8];
 __gshared double[9] BLOCK_WEAK_FAR_BASE = [1.0, 1.0, 1.0, 1.0, 0.98, 0.95, 0.92, 0.9, 0.88];
-__gshared double[2] BLOCK_STRONGER_CL_SHAPE = [-0.024124, -0.005906];
-__gshared double[2] BLOCK_STRONGER_FAR_SHAPE = [0.018594, -0.019003];
-__gshared double[2] BLOCK_EVEN_CL_SHAPE = [0.033435, 0.020807];
-__gshared double[2] BLOCK_EVEN_FAR_SHAPE = [-0.043616, -0.060761];
-__gshared double[2] BLOCK_WEAK_CL_SHAPE = [-0.182634, -0.013131];
-__gshared double[2] BLOCK_WEAK_FAR_SHAPE = [-0.137309, 0.057119];
+__gshared double[2] BLOCK_STRONGER_CL_SHAPE = [-0.06659, -0.001146];
+__gshared double[2] BLOCK_STRONGER_FAR_SHAPE = [0.005817, -0.023913];
+__gshared double[2] BLOCK_EVEN_CL_SHAPE = [0.004053, -0.011554];
+__gshared double[2] BLOCK_EVEN_FAR_SHAPE = [-0.003717, -0.015765];
+__gshared double[2] BLOCK_WEAK_CL_SHAPE = [-0.145226, -0.011858];
+__gshared double[2] BLOCK_WEAK_FAR_SHAPE = [-0.108765, 0.095453];
 __gshared double[5] BLOCK_STRONGER_CL;
 __gshared double[5] BLOCK_STRONGER_FAR;
 __gshared double[3] BLOCK_EVEN_CL;
 __gshared double[3] BLOCK_EVEN_FAR;
 __gshared double[7] BLOCK_WEAK_CL;
 __gshared double[9] BLOCK_WEAK_FAR;
-__gshared int[4] MOBILE_VAL = [0, 25, 9, 1];
-__gshared double MOBILE_SIDE = 0.115379;
+__gshared int[4] MOBILE_VAL = [0, 28, 9, 1];
+__gshared double MOBILE_SIDE = 0.117186;
 __gshared double[2] MOBILE_SIDE_MUL;
 
 // ---- threats (StaticEval.mobility) ----
-__gshared double NK_TOUCH_DIV = 12.732053;
-__gshared double NK_CLOSE_DIV = 18.054188;
-__gshared double NK_FAR_DIV = 39.941723;
-__gshared double KEPT_DIV = 67.143464;
-__gshared double THREAT_COVER_DIV = 2.340743;      // a covered touch, close or kept threat
-__gshared double THREAT_COVER_FAR_DIV = 4.299655;  // a covered far threat
+__gshared double NK_TOUCH_DIV = 12.753017;
+__gshared double NK_CLOSE_DIV = 18.358525;
+__gshared double NK_FAR_DIV = 37.325689;
+__gshared double KEPT_DIV = 68.619634;
+__gshared double THREAT_COVER_DIV = 2.36351;      // a covered touch, close or kept threat
+__gshared double THREAT_COVER_FAR_DIV = 4.34336;  // a covered far threat
 
 // ---- static capture threats (StaticEval.static_trap_eval) ----
 __gshared double[3] VICTIM_PER_BASE = [0.65, 0.75, 0.85];
-__gshared double[2] VICTIM_PER_SHAPE = [-0.133256, 0.070124];
+__gshared double[2] VICTIM_PER_SHAPE = [-0.117642, 0.076112];
 __gshared double[3] VICTIM_PER;
-__gshared double FROZEN_PER = 0.255026;
-__gshared double MULTIVIC_PER = 0.384856;
-__gshared double MULTITRAP_PER = 1.405958;
+__gshared double FROZEN_PER = 0.259226;
+__gshared double MULTIVIC_PER = 0.388962;
+__gshared double MULTITRAP_PER = 1.320047;
 __gshared double[13] LENGTH_PER_BASE = [1.0, 1.0, 1.0, 0.9, 0.9,
       0.3, 0.3, 0.2, 0.1, 0.05, 0.05, 0.01, 0.01];
-__gshared double[2] LENGTH_PER_SHAPE = [0.03199, 0.002626];
+__gshared double[2] LENGTH_PER_SHAPE = [0.054237, 0.027774];
 __gshared double[13] LENGTH_PER;
 __gshared double[5] DEFENSE_PER_BASE = [1.0, 0.9, 0.8, 0.6, 0.4];
-__gshared double[2] DEFENSE_PER_SHAPE = [0.116785, -0.065332];
+__gshared double[2] DEFENSE_PER_SHAPE = [0.123926, -0.055254];
 __gshared double[5] DEFENSE_PER;
-__gshared double MAX_VICTIM_PER = 0.879207;
-__gshared double NOW_VICTIM_PER = 0.959288;  // a capture the side to move can finish this turn
+__gshared double MAX_VICTIM_PER = 0.884218;
+__gshared double NOW_VICTIM_PER = 1.048875;  // a capture the side to move can finish this turn
 
 // ---- goal threats (StaticEval.goal_threat) ----
 __gshared int[18] GOAL_THREAT_BASE = [10000, 800, 750, 650, 600,
       100, 100, 80, 80, 40, 40, 30, 30, 10, 10, 5, 5, 0];
-__gshared double[2] GOAL_THREAT_SHAPE = [-0.0463, 0.166468];
+__gshared double[2] GOAL_THREAT_SHAPE = [-0.0937, 0.190382];
 __gshared int[18] GOAL_THREAT;
 __gshared double[5] DEFENSE_STEPS_BASE = [1.0, 0.8, 0.66, 0.5, 0.33];
-__gshared double[2] DEFENSE_STEPS_SHAPE = [-0.067725, -0.056975];
+__gshared double[2] DEFENSE_STEPS_SHAPE = [-0.11908, -0.082071];
 __gshared double[5] DEFENSE_STEPS;
 __gshared double[9] DEFENSE_NUM_BASE = [1.0, 0.8, 0.7, 0.4, 0.2, 0.1, 0.05, 0.01, 0.01];
-__gshared double[2] DEFENSE_NUM_SHAPE = [0.041452, 0.033228];
+__gshared double[2] DEFENSE_NUM_SHAPE = [0.064875, 0.036363];
 __gshared double[9] DEFENSE_NUM;
 
 // ---- longer goals (StaticEval.goal_estimate) ----
 // Nearest rabbit's estimated distance 0-4, 5-6, 7-8: the side to move's,
 // then the other side's.
-__gshared int[6] GOAL_EST = [343, 149, 63, 67, 8, -28];
+__gshared int[6] GOAL_EST = [317, 142, 57, 76, 10, -20];
 
 // ---- search (alphabeta.d, bot_opfor.d) ----
 __gshared int NMH_MIN_DEPTH = 4;     // null move only above this depth
@@ -197,7 +197,7 @@ __gshared int GOAL_EXT_EXTRA = 8;    // PV goal checks up to max_depth plus this
 __gshared int HISTORY_DECAY = 10;
 __gshared int Q_CAPTURE_EXTRA = 2;   // qsearch captures up to stepsLeft plus this long
 __gshared int[7] ROOT_REDUCTION_MARGINS = [150, 350, 1000, 2600, 6000, 15000, 30000];
-__gshared double ROOT_MARGIN_SCALE = 0.942879;  // multiplies all of them, in eval units
+__gshared double ROOT_MARGIN_SCALE = 0.876207;  // multiplies all of them, in eval units
 
 /// A tunable value: an option name and where its value lives.
 struct Tunable

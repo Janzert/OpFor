@@ -7,6 +7,21 @@ drawn from the commit history.
 
 ## Unreleased
 
+- **Changed:** new defaults for the tuned evaluation values, from a
+  third 2,000-iteration SPSA run (32,000 games at 1s/move) of the 129
+  values, the first under HarLog material: 123 of them changed, most only
+  a little. The largest moves are the weak-rabbit weight (`eval_rweak`
+  -0.53 to -0.40), pieces on traps (`eval_ontrap` 0.29 to 0.33), the
+  trap terms (`eval_static_otrap` 0.67 to 0.72), piece strength
+  (`eval_pstrength` 216.5 to 203.5) and the goal estimate's values for
+  the other side (`tune_goal_est_3` to `_5`). Against the run's start,
+  +53.5 Elo [+28.6, +79.0] over 721 games (passed SPRT [0, 10]). The run
+  also tuned experimental lead and phase factors on the evaluation's
+  terms, which aren't part of OpFor; with them at 0 the values played
+  even with them (-0.9 Elo [-13.1, +11.3] over 3,108 games). The new
+  build with no options searches as the run's build with the tuned
+  values set by option and the factors at 0: fixed-depth comparison 200
+  of 200 positions identical.
 - **Changed:** material is valued by HarLog (bot_Sharp's formula)
   instead of FAME, with its constants fitted to how a Clew net values
   material (Q 4.85 and G 0.44 instead of the published 1.4475 and
