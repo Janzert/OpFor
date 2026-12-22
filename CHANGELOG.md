@@ -36,6 +36,9 @@ drawn from the commit history.
 
 - **Changed:** the `tcsetup` time control option is accepted without a
   warning. OpFor doesn't search its setup, so it ignores the value.
+- **Fixed:** the warning about an unrecognized option is no longer
+  followed by a blank line, which AEI 1.5.0 and earlier can fail on when
+  it comes before `readyok`.
 - **Changed:** setup book 2. Book 1's setups were refit on about 37,000
   self-play games, and those with a horse, camel or elephant on the back
   row dropped, leaving 186 gold setups, equally likely, and 27 silver,

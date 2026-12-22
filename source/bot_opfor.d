@@ -1911,7 +1911,7 @@ int main(string[] args)
                             if (!engine.set_option(scmd.name, scmd.value)
                                     && !server.is_standard_option(scmd.name))
                             {
-                                logger.warn("Unrecognized option received: {}\n", scmd.name);
+                                logger.warn("Unrecognized option received: {}", scmd.name);
                             }
                             break;
                     }
